@@ -394,7 +394,7 @@ async function approveRental(req, res, next) {
       rental.renterId,
       rentalId,
       "payment_request",
-      "Test Payment Required",
+      "Payment Required",
       `Complete the Test payment for your ${payment.brandName} ${payment.modelName} rental to confirm your booking`,
     );
 
@@ -643,9 +643,7 @@ async function getDashboardMetrics(req, res, next) {
       monthlyEarnings: Number(earnings[0].total),
       pendingRequests: Number(pending[0].count),
       paymentRequired: Number(renterActions.paymentRequired),
-      waitingForOwnerApproval: Number(
-        renterActions.waitingForOwnerApproval,
-      ),
+      waitingForOwnerApproval: Number(renterActions.waitingForOwnerApproval),
     });
   } catch (error) {
     next(error);
@@ -683,7 +681,8 @@ const getRentalHistory = async (req, res, next) => {
  * Accepts req, res, and next; returns a promise after sending a response or forwarding an error. */
 async function getRentalEligibility(req, res, next) {
   try {
-    if (!validateAuthenticatedUser(req, res, "Unauthorized, Login first!")) return;
+    if (!validateAuthenticatedUser(req, res, "Unauthorized, Login first!"))
+      return;
     const userId = req.session.user.userId;
     const eligibility = await getUserRentalEligibility(userId);
     return res.status(STATUS_CODE.OK).json({
