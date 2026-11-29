@@ -90,9 +90,7 @@ const Payment = () => {
           setLoadError(null);
         } else {
           setPayment(null);
-          setLoadError(
-            paymentLoadErrorCopy(result.status, result.message),
-          );
+          setLoadError(paymentLoadErrorCopy(result.status, result.message));
         }
         setIsLoading(false);
       };
@@ -103,7 +101,9 @@ const Payment = () => {
       return () => {
         cancelled = true;
       };
-    }, [paymentToken]);
+    },
+    [paymentToken],
+  );
 
   // Submits the current test payment and records its success or error state.
   // It takes no arguments and returns a promise resolved after payment.
@@ -146,7 +146,8 @@ const Payment = () => {
             onClick={
               /* Handles the click callback for this rendered control.
                * It accepts no arguments and returns the delegated result. */
-              () => navigate("/rentalDashboard")}
+              () => navigate("/rentalDashboard")
+            }
           >
             <ArrowLeft size={16} /> Back to Rental Dashboard
           </button>
@@ -155,7 +156,8 @@ const Payment = () => {
     );
   }
 
-  const vehicleName = `${payment.brandName || ""} ${payment.modelName || ""}`.trim();
+  const vehicleName =
+    `${payment.brandName || ""} ${payment.modelName || ""}`.trim();
   const ownerName =
     `${payment.ownerFirstName || ""} ${payment.ownerLastName || ""}`.trim();
   const isPaid = payment.paymentStatus === "paid";
@@ -167,7 +169,8 @@ const Payment = () => {
     <div className={`${styles.Payment} page`}>
       <div className={styles.header}>
         <h1>
-          <CreditCard size={26} /> Test Payment
+          <CreditCard size={26} />
+          Payment
         </h1>
         <p>Confirm your booking by completing this test payment.</p>
       </div>
@@ -247,8 +250,8 @@ const Payment = () => {
             <div>
               <p className={styles.paidTitle}>
                 {justPaid
-                  ? "Test payment completed successfully!"
-                  : "This Test payment was already completed."}
+                  ? "Payment completed successfully!"
+                  : "This payment was already completed."}
               </p>
               {payment.paidAt && (
                 <p className={styles.paidDate}>
@@ -265,7 +268,7 @@ const Payment = () => {
           >
             {isPaying
               ? "Processing..."
-              : `Pay ${formatAmount(payment.amount, payment.currency)} (Test)`}
+              : `Pay ${formatAmount(payment.amount, payment.currency)}`}
           </button>
         ) : (
           <p className={styles.unavailableMsg}>
@@ -279,7 +282,8 @@ const Payment = () => {
           onClick={
             /* Handles the click callback for this rendered control.
              * It accepts no arguments and returns the delegated result. */
-            () => navigate("/rentalDashboard")}
+            () => navigate("/rentalDashboard")
+          }
         >
           <ArrowLeft size={16} /> Back to Rental Dashboard
         </button>
