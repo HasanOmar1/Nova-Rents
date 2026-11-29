@@ -268,7 +268,7 @@ const Payment = () => {
           >
             {isPaying
               ? "Processing..."
-              : `Pay ${formatAmount(payment.amount, payment.currency)} (Test)`}
+              : `Pay ${formatAmount(payment.amount, payment.currency)}`}
           </button>
         ) : (
           <p className={styles.unavailableMsg}>
