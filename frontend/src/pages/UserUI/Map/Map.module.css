@@ -41,21 +41,6 @@
   background-position: center;
 }
 
-.Map .editFiltersBtn {
-  background: var(--bg-gray);
-  color: white;
-  border: var(--cards-border);
-}
-
-.Map .editFiltersBtn:hover {
-  background: transparent;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.Map .editFiltersBtn:active {
-  background: rgba(255, 255, 255, 0.03);
-}
-
 .Map .filterContainer {
   background-color: var(--bg-gray);
   min-height: 150px;
@@ -239,21 +224,6 @@
   cursor: not-allowed;
 }
 
-.Map .editFiltersBtn {
-  background: var(--bg-gray);
-  color: white;
-  border: var(--cards-border);
-}
-
-.Map .editFiltersBtn:hover {
-  background: transparent;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.Map .editFiltersBtn:active {
-  background: rgba(255, 255, 255, 0.03);
-}
-
 .Map .filterContainer {
   background-color: var(--bg-gray);
   min-height: 150px;
@@ -284,9 +254,178 @@
   line-height: 1.5;
 }
 
+.Map .searchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 16px;
+}
+
+.Map .searchFieldWrap {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 0;
+  z-index: 5;
+}
+
+.Map .searchField {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: var(--cards-border);
+  border-radius: 12px;
+  background-color: var(--input-bg);
+  color: var(--gray);
+}
+
+.Map .searchField input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font-size: 0.9rem;
+  padding: 13px 0;
+}
+
+/* Hide any leftover native search cancel control in this field only. */
+.Map .searchField input::-webkit-search-cancel-button,
+.Map .searchField input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.Map .searchField input::placeholder {
+  color: #9ca3af;
+}
+
+.Map .clearSearchBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.Map .clearSearchBtn:hover {
+  color: #fff;
+}
+
+.Map .suggestionsList {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: var(--cards-border);
+  border-radius: 12px;
+  background-color: var(--input-bg);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  z-index: 20;
+}
+
+.Map .suggestionItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  color: #e5e7eb;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.Map .suggestionItem span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.Map .suggestionItem:hover,
+.Map .suggestionItemActive {
+  background-color: rgba(59, 130, 246, 0.18);
+  color: #fff;
+}
+
+.Map .suggestionEmpty {
+  padding: 10px 12px;
+  color: #9ca3af;
+  font-size: 0.82rem;
+}
+
+.Map .locationBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(96, 165, 250, 0.25);
+  background-color: rgba(59, 130, 246, 0.1);
+  color: #bfdbfe;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.Map .locationBanner p {
+  margin: 0;
+}
+
+.Map .activeLocationLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.Map .locationBanner strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.Map .resetBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 0.8rem;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.Map .resetBtn:hover {
+  color: #fff;
+}
+
 .Map .useLocationBtn {
-  padding: 10px 30px;
-  margin-top: 15px;
+  padding: 10px 22px;
+  margin-top: 0;
+  flex: 0 0 auto;
+  align-self: center;
 }
 
 .Map .mapAndDataContainer {
@@ -419,6 +558,16 @@
     padding: 15px 20px;
   }
 
+  .Map .searchRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .Map .useLocationBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
   .Map .mapAndDataContainer .left {
     height: 400px;
     padding: 15px;
@@ -443,12 +592,6 @@
   .Map .filterContainer {
     padding: 15px;
     border-radius: 16px;
-  }
-
-  .Map .useLocationBtn {
-    width: 100%;
-    display: flex;
-    justify-content: center;
   }
 
   .Map .mapAndDataContainer .left {
