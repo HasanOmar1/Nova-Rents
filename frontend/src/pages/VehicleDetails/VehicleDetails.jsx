@@ -1,6 +1,7 @@
 // Presents one vehicle's specifications, rental state, owner, and location.
 // It takes route context and returns the detail, booking, or error view.
 import { Link, useLocation, useParams, useNavigate } from "react-router-dom";
+import axios from "axios";
 import styles from "./VehicleDetails.module.css";
 import {
   AlertTriangle,
@@ -100,6 +101,7 @@ const formatRevenue = (value) =>
  * It accepts no arguments and returns the rendered page JSX. */
 const VehicleDetails = () => {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [vatRate, setVatRate] = useState(0.18);
   const { currentUser } = useUserContext();
   const { id } = useParams();
   const { state: routeState } = useLocation();
@@ -334,6 +336,31 @@ const VehicleDetails = () => {
       }
     }, [currentUser]);
 
+  useEffect(
+    /* Loads the backend VAT rate once for the daily rate + VAT card.
+     * It accepts no arguments and returns an optional cleanup function. */
+    () => {
+      let cancelled = false;
+
+      axios
+        .get("/rentals/vat-rate")
+        .then((response) => {
+          const nextRate = Number(response?.data?.vatRate);
+          if (!cancelled && Number.isFinite(nextRate) && nextRate > 0) {
+            setVatRate(nextRate);
+          }
+        })
+        .catch(() => {
+          // Keep the fallback VAT rate if the endpoint is unavailable.
+        });
+
+      return () => {
+        cancelled = true;
+      };
+    },
+    [],
+  );
+
   /* Selects a thumbnail and restarts automatic image rotation.
    * It accepts an image index and returns undefined. */
   const handleThumbnailClick = (index) => {
@@ -400,7 +427,7 @@ const VehicleDetails = () => {
       : Number(vehicle.price),
   );
   const dailySubtotal = roundMoney(dailyBasePrice * 1);
-  const dailyVat = roundMoney(dailySubtotal * 0.18);
+  const dailyVat = roundMoney(dailySubtotal * vatRate);
   const dailyPriceWithVat = roundMoney(dailySubtotal + dailyVat);
 
   const cardsData = [
