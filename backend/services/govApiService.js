@@ -42,12 +42,27 @@ function fuelFamily(value) {
 
 /** Compares local and government values with optional numeric or fuel normalization.
  * Accepts ours, government, and an options object; returns a boolean comparison result. */
-function valuesEqual(ours, government, { numeric = false, fuel = false } = {}) {
+function valuesEqual(
+  ours,
+  government,
+  { numeric = false, fuel = false, partial = false } = {},
+) {
   if (fuel) return fuelFamily(ours) === fuelFamily(government);
-  if (numeric) return Number(ours) === Number(government);
-  return normalizeText(ours) === normalizeText(government);
-}
 
+  if (numeric) return Number(ours) === Number(government);
+
+  const normalizedOurs = normalizeText(ours);
+  const normalizedGovernment = normalizeText(government);
+
+  if (partial) {
+    return (
+      normalizedOurs.includes(normalizedGovernment) ||
+      normalizedGovernment.includes(normalizedOurs)
+    );
+  }
+
+  return normalizedOurs === normalizedGovernment;
+}
 /** Checks whether blank.
  * Accepts value; returns the validation or boolean result. */
 function isBlank(value) {
@@ -93,6 +108,7 @@ function compareVehicleToGovernmentRecord(vehicle, record) {
       field: "modelName",
       ours: vehicle.modelName,
       government: record.kinuy_mishari,
+      partial: true,
     },
     {
       field: "expirationDate",
