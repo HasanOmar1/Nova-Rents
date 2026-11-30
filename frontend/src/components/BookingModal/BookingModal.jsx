@@ -6,6 +6,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import styles from "./BookingModal.module.css";
 import { useRentContext } from "../../context/RentContext";
 import { formatDateForInput } from "../../utils/dateFormat";
+import { calculateRentalPrice } from "../../utils/calculateRentalPrice";
 import AsyncButton from "../AsyncButton/AsyncButton";
 import { useModalDialog } from "../../hooks/useModalDialog";
 
@@ -88,7 +89,7 @@ const BookingModal = ({ isOpen, onClose, vehicle }) => {
     end: new Date(range.endDate),
   }));
 
-  // Calculate prices
+  // Estimate prices for display; backend recalculates the authoritative total.
   const dailyRate =
     vehicle.price && typeof vehicle.price === "string"
       ? parseFloat(vehicle.price.split("/")[0])
@@ -100,7 +101,7 @@ const BookingModal = ({ isOpen, onClose, vehicle }) => {
           (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24),
         )
       : 0;
-  const totalPrice = totalDays > 0 ? totalDays * dailyRate : 0;
+  const priceBreakdown = calculateRentalPrice(dailyRate, totalDays);
 
   // Handles start date change for the surrounding interface.
   // Accepts date and returns nothing.
@@ -221,15 +222,29 @@ const BookingModal = ({ isOpen, onClose, vehicle }) => {
         {totalDays > 0 && (
           <div className={styles.priceBreakdown}>
             <div className={styles.priceRow}>
-              <p className={styles.label}>
-                ${dailyRate} × {totalDays} {totalDays === 1 ? "day" : "days"}
+              <p className={styles.label}>Daily base price</p>
+              <p className={styles.value}>
+                ${priceBreakdown.dailyPrice.toFixed(2)}
               </p>
-              <p className={styles.value}>${totalPrice.toLocaleString()}</p>
+            </div>
+            <div className={styles.priceRow}>
+              <p className={styles.label}>Rental days</p>
+              <p className={styles.value}>{totalDays}</p>
+            </div>
+            <div className={styles.priceRow}>
+              <p className={styles.label}>Subtotal</p>
+              <p className={styles.value}>
+                ${priceBreakdown.subtotal.toFixed(2)}
+              </p>
+            </div>
+            <div className={styles.priceRow}>
+              <p className={styles.label}>VAT (18%)</p>
+              <p className={styles.value}>${priceBreakdown.vat.toFixed(2)}</p>
             </div>
             <hr className={styles.divider} />
             <div className={`${styles.priceRow} ${styles.totalRow}`}>
-              <p>Estimated Total</p>
-              <p>${totalPrice.toLocaleString()}</p>
+              <p>Total including VAT</p>
+              <p>${priceBreakdown.total.toFixed(2)}</p>
             </div>
           </div>
         )}

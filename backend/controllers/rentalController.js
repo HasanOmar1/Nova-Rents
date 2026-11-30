@@ -13,6 +13,7 @@ const {
   validateAuthenticatedUser,
   validateRequiredRentalFields,
 } = require("../utils/validsController");
+const { calculateRentalPrice } = require("../utils/calculateRentalPrice");
 const {
   checkIfVehicleIsAvailable,
   getMyRentalsByRenterId,
@@ -185,7 +186,8 @@ async function createRental(req, res, next) {
     }
 
     const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
-    const totalPrice = days * vehicle.price;
+    // Authoritative total: base daily price × days + 18% VAT. Never trust client totals.
+    const { total: totalPrice } = calculateRentalPrice(vehicle.price, days);
 
     const insertQuery =
       "INSERT INTO rentals (renterId, licensePlate, startDate, endDate, totalPrice) VALUES (?, ?, ?, ?, ?)";
