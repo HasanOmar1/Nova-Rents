@@ -6,69 +6,76 @@
   margin-top: 30px;
 }
 
+/* Heading row: title on the left, compact VAT control on the right */
+.DashBoard .headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+
 .DashBoard .taxSettingsCard {
-  margin-top: 30px;
   background-color: var(--bg-gray);
   border: var(--cards-border);
-  border-radius: 12px;
-  padding: 18px 20px;
-  max-width: 520px;
+  border-radius: 10px;
+  padding: 10px 14px;
+  width: 280px;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
-.DashBoard .taxSettingsHeader h2 {
-  margin: 0;
-  font-size: 1.05rem;
-  color: #fff;
-}
-
-.DashBoard .taxSettingsHeader p {
-  margin: 6px 0 0;
-  color: var(--gray);
+.DashBoard .taxSettingsCard h2 {
+  margin: 0 0 8px;
   font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
 }
 
 .DashBoard .taxSettingsForm {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 8px;
 }
 
 .DashBoard .taxSettingsForm label {
   color: var(--gray);
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   font-weight: bold;
+  white-space: nowrap;
 }
 
 .DashBoard .taxSettingsForm input {
-  width: 120px;
+  width: 64px;
+  min-width: 0;
   background-color: #2a2a2a;
   border: var(--cards-border);
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 0.8rem;
   color: inherit;
   color-scheme: dark;
 }
 
 .DashBoard .currentVatText {
-  margin: 0;
+  margin: 8px 0 0;
   color: var(--gray);
-  font-size: 0.8rem;
-  width: 100%;
+  font-size: 0.7rem;
+  line-height: 1.4;
 }
 
 .DashBoard .saveVatBtn {
+  margin-left: auto;
   background-color: #2a2a2a;
   border: var(--cards-border);
-  border-radius: 8px;
-  padding: 8px 16px;
+  border-radius: 6px;
+  padding: 5px 12px;
   color: inherit;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .DashBoard .saveVatBtn:hover:not(:disabled) {
@@ -76,15 +83,15 @@
 }
 
 .DashBoard .taxErrorText {
-  margin: 12px 0 0;
+  margin: 6px 0 0;
   color: #ff6b6b;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
 }
 
 .DashBoard .taxSuccessText {
-  margin: 12px 0 0;
+  margin: 6px 0 0;
   color: #2ed199;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
 }
 
 .DashBoard .midCardsContainer {
@@ -178,14 +185,6 @@
     flex-direction: column;
   }
   .DashBoard .taxSettingsCard {
-    max-width: none;
-  }
-  .DashBoard .taxSettingsForm {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .DashBoard .taxSettingsForm input,
-  .DashBoard .saveVatBtn {
     width: 100%;
   }
   .DashBoard .chartFilters {

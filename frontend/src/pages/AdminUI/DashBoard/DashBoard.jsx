@@ -191,50 +191,53 @@ const DashBoard = () => {
 
   return (
     <div className={`${styles.DashBoard} page`}>
-      <h1>Dashboard</h1>
+      <div className={styles.headerRow}>
+        <h1>Dashboard</h1>
 
-      <section className={styles.taxSettingsCard} aria-labelledby="tax-settings-heading">
-        <div className={styles.taxSettingsHeader}>
-          <h2 id="tax-settings-heading">Tax Settings</h2>
-          <p>Changes apply to new rentals only.</p>
-        </div>
+        <section
+          className={styles.taxSettingsCard}
+          aria-labelledby="tax-settings-heading"
+        >
+          <h2 id="tax-settings-heading">VAT Settings</h2>
 
-        <form className={styles.taxSettingsForm} onSubmit={handleSaveVatRate}>
-          <label htmlFor="adminVatPercent">VAT Rate (%)</label>
-          <input
-            id="adminVatPercent"
-            type="number"
-            min="0"
-            max="100"
-            step="0.01"
-            value={vatPercentInput}
-            disabled={isVatLoading || isVatSaving}
-            onChange={(event) => {
-              setVatPercentInput(event.target.value);
-              setVatErrorMsg("");
-              setVatSuccessMsg("");
-            }}
-          />
+          <form className={styles.taxSettingsForm} onSubmit={handleSaveVatRate}>
+            <label htmlFor="adminVatPercent">VAT Rate (%)</label>
+            <input
+              id="adminVatPercent"
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              value={vatPercentInput}
+              disabled={isVatLoading || isVatSaving}
+              onChange={(event) => {
+                setVatPercentInput(event.target.value);
+                setVatErrorMsg("");
+                setVatSuccessMsg("");
+              }}
+            />
+            <AsyncButton
+              type="submit"
+              className={styles.saveVatBtn}
+              loading={isVatSaving}
+              loadingText="Saving..."
+              disabled={isVatLoading}
+            >
+              Save
+            </AsyncButton>
+          </form>
+
           <p className={styles.currentVatText}>
-            Current saved VAT:{" "}
-            {isVatLoading ? "..." : `${savedVatPercent}%`}
+            Current saved VAT: {isVatLoading ? "..." : `${savedVatPercent}%`}.
+            Changes apply to new rentals only.
           </p>
-          <AsyncButton
-            type="submit"
-            className={styles.saveVatBtn}
-            loading={isVatSaving}
-            loadingText="Saving..."
-            disabled={isVatLoading}
-          >
-            Save Changes
-          </AsyncButton>
-        </form>
 
-        {vatErrorMsg && <p className={styles.taxErrorText}>{vatErrorMsg}</p>}
-        {vatSuccessMsg && (
-          <p className={styles.taxSuccessText}>{vatSuccessMsg}</p>
-        )}
-      </section>
+          {vatErrorMsg && <p className={styles.taxErrorText}>{vatErrorMsg}</p>}
+          {vatSuccessMsg && (
+            <p className={styles.taxSuccessText}>{vatSuccessMsg}</p>
+          )}
+        </section>
+      </div>
 
       <div className={styles.midCardsContainer}>
         <HomeMidCards title={"Notification"} />
