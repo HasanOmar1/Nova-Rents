@@ -12,7 +12,8 @@ const { clearFailedUploads } = require("./handleUploads");
 /** Sends validation error.
  * Accepts res, code, and message; returns the resulting JSON error response. */
 function sendValidationError(res, code, message) {
-  return res.status(code).json({ message });
+  res.status(code).json({ message });
+  return false;
 }
 
 /** Validates required register fields.
@@ -72,7 +73,7 @@ function validateRegisterInputFormats(body, res) {
     return sendValidationError(
       res,
       STATUS_CODE.BAD_REQUEST,
-      "Invalid password. It should be 3-8 characters long and include uppercase letters, lowercase letters, and numbers.",
+      "Invalid password. It should be 3-20 characters long and include uppercase letters, lowercase letters, and numbers.",
     );
   }
   if (!checkValidPhoneIL(phone)) {
@@ -228,7 +229,8 @@ function validateAndNormalizeVehicleCreate(req, res) {
   const imageFilenames = uploadedFiles.map(
     /** Transforms one collection item for the surrounding mapping operation.
      * Accepts file; returns the transformed collection value. */
-    (file) => file.filename);
+    (file) => file.filename,
+  );
   const imageJsonString = JSON.stringify(imageFilenames);
 
   const plateString = String(licensePlate).trim();
@@ -391,7 +393,8 @@ function validateAndMergeVehicleUpdate(existingVehicle, body, req, res) {
     const imageFilenames = req.files.map(
       /** Transforms one collection item for the surrounding mapping operation.
        * Accepts file; returns the transformed collection value. */
-      (file) => file.filename);
+      (file) => file.filename,
+    );
     imageToSave = JSON.stringify(imageFilenames);
   }
 
