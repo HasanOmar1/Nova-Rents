@@ -35,7 +35,7 @@ function checkValidEmail(email) {
 /** Validates a password against the configured strength rules.
  * Accepts password; returns a boolean validity result. */
 function checkValidPassword(password) {
-  const maxLength = 8;
+  const maxLength = 20;
   const minLength = 3;
   if (typeof password !== "string") return false;
   if (password.length < minLength || password.length > maxLength) return false;
