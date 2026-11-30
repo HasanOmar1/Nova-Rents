@@ -18,7 +18,7 @@ const {
   getVatRate,
   roundMoney,
   updateVatRate,
-  loadVatRateFromDb,
+  loadVatRate,
 } = require("../utils/calculateRentalPrice");
 const {
   checkIfVehicleIsAvailable,
@@ -193,7 +193,7 @@ async function createRental(req, res, next) {
 
     const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
     // Authoritative total: base daily price × days + configured VAT. Never trust client totals.
-    await loadVatRateFromDb();
+    await loadVatRate();
     const { total: totalPrice } = calculateRentalPrice(vehicle.price, days);
 
     const insertQuery =
@@ -707,7 +707,7 @@ async function getRentalEligibility(req, res, next) {
  * Accepts req, res, and next; returns a promise after sending the rate. */
 async function getCurrentVatRate(req, res, next) {
   try {
-    await loadVatRateFromDb();
+    await loadVatRate();
     const vatRate = getVatRate();
     return res.status(STATUS_CODE.OK).json({
       vatRate,
@@ -731,6 +731,11 @@ async function updateCurrentVatRate(req, res, next) {
   } catch (error) {
     if (error?.statusCode === 400) {
       return res.status(STATUS_CODE.BAD_REQUEST).json({
+        message: error.message,
+      });
+    }
+    if (error?.statusCode === 500) {
+      return res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({
         message: error.message,
       });
     }

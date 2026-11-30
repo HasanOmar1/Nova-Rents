@@ -25,7 +25,7 @@ const govRoute = require("./routes/govRoute");
 const notificationRoute = require("./routes/notificationRoute");
 const { startRentalReminderJob } = require("./jobs/rentalReminderJob");
 const { startDocumentExpirationJob } = require("./jobs/documentExpirationJob");
-const { loadVatRateFromDb } = require("./utils/calculateRentalPrice");
+const { loadVatRate } = require("./utils/calculateRentalPrice");
 const activityRoute = require("./routes/activityRoute");
 const complaintsRoute = require("./routes/complaintsRoute");
 const reportRoute = require("./routes/reportRoute");
@@ -117,7 +117,7 @@ app.use(errorHandler);
 
 startRentalReminderJob();
 startDocumentExpirationJob();
-loadVatRateFromDb();
+loadVatRate();
 
 app.listen(port,
   /** Logs the server address after the HTTP listener starts.
