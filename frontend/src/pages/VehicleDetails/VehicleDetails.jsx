@@ -31,7 +31,6 @@ import {
   getPrimaryRenterEligibilityMessage,
   getVehicleDisplayStatus,
 } from "../../utils/displayFormat";
-import { calculateRentalPrice } from "../../utils/calculateRentalPrice";
 import GovernmentVerificationControls from "../../components/GovernmentVerificationControls/GovernmentVerificationControls";
 
 const displayedSpecificationFields = [
@@ -393,11 +392,16 @@ const VehicleDetails = () => {
     .join(" ");
   const ownerLabel = ownerFullName || vehicle.ownerEmail || "Unknown owner";
 
-  const dailyBasePrice =
+  const roundMoney = (value) =>
+    Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+  const dailyBasePrice = roundMoney(
     typeof vehicle.price === "string"
       ? Number(vehicle.price.split("/")[0])
-      : Number(vehicle.price);
-  const dailyPriceWithVat = calculateRentalPrice(dailyBasePrice, 1).total;
+      : Number(vehicle.price),
+  );
+  const dailySubtotal = roundMoney(dailyBasePrice * 1);
+  const dailyVat = roundMoney(dailySubtotal * 0.18);
+  const dailyPriceWithVat = roundMoney(dailySubtotal + dailyVat);
 
   const cardsData = [
     {
