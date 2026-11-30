@@ -88,19 +88,23 @@ const BookingModal = ({ isOpen, onClose, vehicle }) => {
     end: new Date(range.endDate),
   }));
 
-  // Calculate prices
-  const dailyRate =
+  // Estimate prices for display; backend recalculates the authoritative total.
+  const roundMoney = (value) =>
+    Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+  const dailyRate = roundMoney(
     vehicle.price && typeof vehicle.price === "string"
       ? parseFloat(vehicle.price.split("/")[0])
-      : parseFloat(vehicle.price || 0);
-
+      : parseFloat(vehicle.price || 0),
+  );
   const totalDays =
     startDate && endDate
       ? Math.ceil(
           (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24),
         )
       : 0;
-  const totalPrice = totalDays > 0 ? totalDays * dailyRate : 0;
+  const subtotal = roundMoney(dailyRate * Math.max(0, totalDays));
+  const vat = roundMoney(subtotal * 0.18);
+  const totalWithVat = roundMoney(subtotal + vat);
 
   // Handles start date change for the surrounding interface.
   // Accepts date and returns nothing.
@@ -221,15 +225,25 @@ const BookingModal = ({ isOpen, onClose, vehicle }) => {
         {totalDays > 0 && (
           <div className={styles.priceBreakdown}>
             <div className={styles.priceRow}>
-              <p className={styles.label}>
-                ${dailyRate} × {totalDays} {totalDays === 1 ? "day" : "days"}
-              </p>
-              <p className={styles.value}>${totalPrice.toLocaleString()}</p>
+              <p className={styles.label}>Daily base price</p>
+              <p className={styles.value}>${dailyRate.toFixed(2)}</p>
+            </div>
+            <div className={styles.priceRow}>
+              <p className={styles.label}>Rental days</p>
+              <p className={styles.value}>{totalDays}</p>
+            </div>
+            <div className={styles.priceRow}>
+              <p className={styles.label}>Subtotal</p>
+              <p className={styles.value}>${subtotal.toFixed(2)}</p>
+            </div>
+            <div className={styles.priceRow}>
+              <p className={styles.label}>VAT (18%)</p>
+              <p className={styles.value}>${vat.toFixed(2)}</p>
             </div>
             <hr className={styles.divider} />
             <div className={`${styles.priceRow} ${styles.totalRow}`}>
-              <p>Estimated Total</p>
-              <p>${totalPrice.toLocaleString()}</p>
+              <p>Total including VAT</p>
+              <p>${totalWithVat.toFixed(2)}</p>
             </div>
           </div>
         )}

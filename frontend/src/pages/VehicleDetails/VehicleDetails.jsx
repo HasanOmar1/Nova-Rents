@@ -392,16 +392,21 @@ const VehicleDetails = () => {
     .join(" ");
   const ownerLabel = ownerFullName || vehicle.ownerEmail || "Unknown owner";
 
+  const roundMoney = (value) =>
+    Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+  const dailyBasePrice = roundMoney(
+    typeof vehicle.price === "string"
+      ? Number(vehicle.price.split("/")[0])
+      : Number(vehicle.price),
+  );
+  const dailySubtotal = roundMoney(dailyBasePrice * 1);
+  const dailyVat = roundMoney(dailySubtotal * 0.18);
+  const dailyPriceWithVat = roundMoney(dailySubtotal + dailyVat);
+
   const cardsData = [
     {
       title: "Daily rate + VAT",
-      value:
-        "$" +
-        (
-          (typeof vehicle.price === "string"
-            ? Number(vehicle.price.split("/")[0])
-            : Number(vehicle.price)) * 1.18
-        ).toFixed(2),
+      value: "$" + dailyPriceWithVat.toFixed(2),
     },
 
     {
