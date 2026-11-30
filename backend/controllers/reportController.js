@@ -116,7 +116,6 @@ async function getSystemActivityChart_controller(req, res, next) {
 // the same rental rows: approved + completed booking requests created in the
 // range (by createdAt). bookingValue is their gross totalPrice sum (VAT-inclusive
 // for newly created rentals; older rows keep their original stored amounts).
-// There is no commission column, so this is not platform commission revenue.
 /** Fetches statistics.
  * Accepts req, res, and next; returns a promise after sending a response or forwarding an error. */
 async function getStatistics_controller(req, res, next) {
