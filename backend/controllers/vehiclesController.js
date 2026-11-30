@@ -794,8 +794,25 @@ const listVehicles = async (
       values.push(type);
     }
     if (location) {
-      whereClause += ` AND v.address LIKE ?`;
-      values.push(`%${location}%`);
+      // Map city search may send Hebrew|English aliases joined by "|".
+      // Vehicles page still sends a single public address string.
+      const locationAliases = String(location)
+        .split("|")
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .slice(0, 5);
+
+      if (locationAliases.length === 1) {
+        whereClause += ` AND v.address LIKE ?`;
+        values.push(`%${locationAliases[0]}%`);
+      } else if (locationAliases.length > 1) {
+        whereClause += ` AND (${locationAliases
+          .map(() => "v.address LIKE ?")
+          .join(" OR ")})`;
+        locationAliases.forEach((alias) => {
+          values.push(`%${alias}%`);
+        });
+      }
     }
     if (seats) {
       whereClause += ` AND v.seats = ?`;
