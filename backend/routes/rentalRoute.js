@@ -2,9 +2,20 @@
  * Maps HTTP requests and access checks to the corresponding controllers. */
 const express = require("express");
 const router = express.Router();
-const { isAuthenticated, isUser } = require("../middleWare/authMiddleware");
+const {
+  isAuthenticated,
+  isUser,
+  isAdmin,
+} = require("../middleWare/authMiddleware");
 const rentalController = require("../controllers/rentalController");
 
+router.get("/vat-rate", rentalController.getCurrentVatRate);
+router.put(
+  "/vat-rate",
+  isAuthenticated,
+  isAdmin,
+  rentalController.updateCurrentVatRate,
+);
 router.get(
   "/eligibility",
   isAuthenticated,

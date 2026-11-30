@@ -1,6 +1,7 @@
 // Defines the Booking Modal React component and its supporting UI behavior.
 // It converts supplied props and shared state into the rendered interface.
 import { useEffect, useState } from "react";
+import axios from "axios";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import styles from "./BookingModal.module.css";
@@ -25,6 +26,7 @@ const BookingModal = ({ isOpen, onClose, vehicle }) => {
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [vatRate, setVatRate] = useState(0.18);
 
   // --- SMART DATE CALCULATION ---
   // Finds the first available date that isn't inside the bookedRanges
@@ -79,6 +81,32 @@ const BookingModal = ({ isOpen, onClose, vehicle }) => {
       }
     }, [isOpen, bookedRanges]);
 
+  useEffect(
+    /* Loads the backend VAT rate when the booking modal opens.
+     * It accepts no arguments and returns an optional cleanup function. */
+    () => {
+      if (!isOpen) return undefined;
+      let cancelled = false;
+
+      axios
+        .get("/rentals/vat-rate")
+        .then((response) => {
+          const nextRate = Number(response?.data?.vatRate);
+          if (!cancelled && Number.isFinite(nextRate) && nextRate > 0) {
+            setVatRate(nextRate);
+          }
+        })
+        .catch(() => {
+          // Keep the last known / fallback rate if the endpoint is unavailable.
+        });
+
+      return () => {
+        cancelled = true;
+      };
+    },
+    [isOpen],
+  );
+
   // Format database dates for react-datepicker
   const excludedIntervals = bookedRanges.map(
     // Transforms one collection entry for the resulting list.
@@ -103,8 +131,9 @@ const BookingModal = ({ isOpen, onClose, vehicle }) => {
         )
       : 0;
   const subtotal = roundMoney(dailyRate * Math.max(0, totalDays));
-  const vat = roundMoney(subtotal * 0.18);
+  const vat = roundMoney(subtotal * vatRate);
   const totalWithVat = roundMoney(subtotal + vat);
+  const vatPercentLabel = Number((vatRate * 100).toFixed(2));
 
   // Handles start date change for the surrounding interface.
   // Accepts date and returns nothing.
@@ -237,7 +266,7 @@ const BookingModal = ({ isOpen, onClose, vehicle }) => {
               <p className={styles.value}>${subtotal.toFixed(2)}</p>
             </div>
             <div className={styles.priceRow}>
-              <p className={styles.label}>VAT (18%)</p>
+              <p className={styles.label}>VAT ({vatPercentLabel}%)</p>
               <p className={styles.value}>${vat.toFixed(2)}</p>
             </div>
             <hr className={styles.divider} />

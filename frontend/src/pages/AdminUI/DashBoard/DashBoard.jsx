@@ -3,6 +3,7 @@
 import styles from "./DashBoard.module.css";
 import HomeBottomCards from "../../../components/HomeCards/HomeBottomCards/HomeBottomCards";
 import HomeMidCards from "../../../components/HomeCards/HomeMidCards/HomeMidCards";
+import AsyncButton from "../../../components/AsyncButton/AsyncButton";
 import { useReportContext } from "../../../context/ReportContext";
 import {
   formatPeriodTick,
@@ -10,6 +11,7 @@ import {
 } from "../../../utils/periodFormat";
 import { formatEventLabel } from "../../../utils/displayFormat";
 import { useEffect, useState } from "react";
+import axios from "axios";
 import { useDateRange } from "../../../hooks/useDateRange";
 
 const CHART_COLORS = [
@@ -57,6 +59,12 @@ const DashBoard = () => {
   } = useDateRange();
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [showAllSeries, setShowAllSeries] = useState(false);
+  const [vatPercentInput, setVatPercentInput] = useState("18");
+  const [savedVatPercent, setSavedVatPercent] = useState(18);
+  const [isVatLoading, setIsVatLoading] = useState(true);
+  const [isVatSaving, setIsVatSaving] = useState(false);
+  const [vatErrorMsg, setVatErrorMsg] = useState("");
+  const [vatSuccessMsg, setVatSuccessMsg] = useState("");
 
   useEffect(
     /* Runs this component effect when its dependency values change.
@@ -66,6 +74,74 @@ const DashBoard = () => {
         getSystemActivityChart(fromDate, toDate);
       }
     }, [fromDate, toDate, isRangeValid]);
+
+  useEffect(
+    /* Loads the saved Admin VAT percentage for the Tax Settings card.
+     * It accepts no arguments and returns an optional cleanup function. */
+    () => {
+      let cancelled = false;
+
+      axios
+        .get("/rentals/vat-rate")
+        .then((response) => {
+          const percent = Number(response?.data?.vatPercent);
+          if (!cancelled && Number.isFinite(percent)) {
+            setSavedVatPercent(percent);
+            setVatPercentInput(String(percent));
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setVatErrorMsg("Could not load the current VAT rate.");
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setIsVatLoading(false);
+        });
+
+      return () => {
+        cancelled = true;
+      };
+    },
+    [],
+  );
+
+  // Validates and saves the Admin VAT percentage for new rentals only.
+  // It accepts a form event and returns a promise for the save result.
+  const handleSaveVatRate = async (event) => {
+    event.preventDefault();
+    setVatErrorMsg("");
+    setVatSuccessMsg("");
+
+    const percent = Number(vatPercentInput);
+    if (
+      vatPercentInput === "" ||
+      !Number.isFinite(percent) ||
+      percent < 0 ||
+      percent > 100
+    ) {
+      setVatErrorMsg("Enter a valid VAT percentage between 0 and 100.");
+      return;
+    }
+
+    setIsVatSaving(true);
+    try {
+      const response = await axios.put("/rentals/vat-rate", {
+        vatPercent: percent,
+      });
+      const savedPercent = Number(response?.data?.vatPercent);
+      const nextPercent = Number.isFinite(savedPercent) ? savedPercent : percent;
+      setSavedVatPercent(nextPercent);
+      setVatPercentInput(String(nextPercent));
+      setVatSuccessMsg("VAT rate saved. Changes apply to new rentals only.");
+    } catch (error) {
+      setVatErrorMsg(
+        error?.response?.data?.message || "Failed to save the VAT rate.",
+      );
+    } finally {
+      setIsVatSaving(false);
+    }
+  };
 
   const categories = [
     ...new Set(systemActivitySeries.map(
@@ -116,6 +192,49 @@ const DashBoard = () => {
   return (
     <div className={`${styles.DashBoard} page`}>
       <h1>Dashboard</h1>
+
+      <section className={styles.taxSettingsCard} aria-labelledby="tax-settings-heading">
+        <div className={styles.taxSettingsHeader}>
+          <h2 id="tax-settings-heading">Tax Settings</h2>
+          <p>Changes apply to new rentals only.</p>
+        </div>
+
+        <form className={styles.taxSettingsForm} onSubmit={handleSaveVatRate}>
+          <label htmlFor="adminVatPercent">VAT Rate (%)</label>
+          <input
+            id="adminVatPercent"
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            value={vatPercentInput}
+            disabled={isVatLoading || isVatSaving}
+            onChange={(event) => {
+              setVatPercentInput(event.target.value);
+              setVatErrorMsg("");
+              setVatSuccessMsg("");
+            }}
+          />
+          <p className={styles.currentVatText}>
+            Current saved VAT:{" "}
+            {isVatLoading ? "..." : `${savedVatPercent}%`}
+          </p>
+          <AsyncButton
+            type="submit"
+            className={styles.saveVatBtn}
+            loading={isVatSaving}
+            loadingText="Saving..."
+            disabled={isVatLoading}
+          >
+            Save Changes
+          </AsyncButton>
+        </form>
+
+        {vatErrorMsg && <p className={styles.taxErrorText}>{vatErrorMsg}</p>}
+        {vatSuccessMsg && (
+          <p className={styles.taxSuccessText}>{vatSuccessMsg}</p>
+        )}
+      </section>
 
       <div className={styles.midCardsContainer}>
         <HomeMidCards title={"Notification"} />

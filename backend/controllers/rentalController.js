@@ -13,7 +13,13 @@ const {
   validateAuthenticatedUser,
   validateRequiredRentalFields,
 } = require("../utils/validsController");
-const { calculateRentalPrice } = require("../utils/calculateRentalPrice");
+const {
+  calculateRentalPrice,
+  getVatRate,
+  roundMoney,
+  updateVatRate,
+  loadVatRate,
+} = require("../utils/calculateRentalPrice");
 const {
   checkIfVehicleIsAvailable,
   getMyRentalsByRenterId,
@@ -186,7 +192,8 @@ async function createRental(req, res, next) {
     }
 
     const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
-    // Authoritative total: base daily price × days + 18% VAT. Never trust client totals.
+    // Authoritative total: base daily price × days + configured VAT. Never trust client totals.
+    await loadVatRate();
     const { total: totalPrice } = calculateRentalPrice(vehicle.price, days);
 
     const insertQuery =
@@ -696,9 +703,51 @@ async function getRentalEligibility(req, res, next) {
   }
 }
 
+/** Returns the Admin-configured VAT rate used for new rental pricing.
+ * Accepts req, res, and next; returns a promise after sending the rate. */
+async function getCurrentVatRate(req, res, next) {
+  try {
+    await loadVatRate();
+    const vatRate = getVatRate();
+    return res.status(STATUS_CODE.OK).json({
+      vatRate,
+      vatPercent: roundMoney(vatRate * 100),
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/** Updates the persistent Admin-configured VAT percentage for new rentals.
+ * Accepts req, res, and next; returns a promise after saving the rate. */
+async function updateCurrentVatRate(req, res, next) {
+  try {
+    const updated = await updateVatRate(req.body?.vatPercent);
+    return res.status(STATUS_CODE.OK).json({
+      message: "VAT rate updated successfully",
+      vatRate: updated.vatRate,
+      vatPercent: updated.vatPercent,
+    });
+  } catch (error) {
+    if (error?.statusCode === 400) {
+      return res.status(STATUS_CODE.BAD_REQUEST).json({
+        message: error.message,
+      });
+    }
+    if (error?.statusCode === 500) {
+      return res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({
+        message: error.message,
+      });
+    }
+    next(error);
+  }
+}
+
 module.exports = {
   createRental,
   getRentalEligibility,
+  getCurrentVatRate,
+  updateCurrentVatRate,
   getMyRentals,
   getRequestsForMyVehicles,
   approveRental,
