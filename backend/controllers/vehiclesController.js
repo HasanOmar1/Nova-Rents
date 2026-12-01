@@ -1028,7 +1028,7 @@ const getAdminVehicles = (req, res, next) =>
  * Accepts req, res, and next; returns a promise after sending a response or forwarding an error. */
 const getAllCarBrands = async (req, res, next) => {
   try {
-    const query = "SELECT * FROM carBrands";
+    const query = "SELECT * FROM carBrands ORDER BY brandName ASC";
     const result = await doQuery(query);
     res.status(STATUS_CODE.OK).json({
       message: "Car brands fetched successfully",
